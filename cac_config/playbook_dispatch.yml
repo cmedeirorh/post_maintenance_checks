@@ -27,13 +27,6 @@
           - playbook_dispatch.yml
 
   tasks:
-    # Create inventories explicitly before dispatch because infra.aap_configuration.dispatch
-    # does not always process controller_inventories. Job templates reference
-    # "Post Maintenance Checks" by name, so it must exist before they are created.
-    - name: Create inventories
-      ansible.builtin.include_role:
-        name: infra.aap_configuration.controller_inventories
-
     - name: Apply AAP configuration
       ansible.builtin.include_role:
         name: infra.aap_configuration.dispatch
