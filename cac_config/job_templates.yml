@@ -9,7 +9,6 @@ controller_templates:
     project: Post Maintenance Checks
     playbook: playbooks/post_maintenance_checks_survey.yml
     inventory: Post Maintenance Checks
-    ask_limit_on_launch: true
     ask_variables_on_launch: true
     become_enabled: false
     survey_enabled: true
@@ -131,7 +130,6 @@ controller_templates:
     project: Post Maintenance Checks
     playbook: playbooks/post_maintenance_checks_survey.yml
     inventory: Post Maintenance Checks
-    ask_limit_on_launch: true
     become_enabled: false
     survey_enabled: true
     extra_vars:
@@ -211,7 +209,6 @@ controller_templates:
     project: Post Maintenance Checks
     playbook: playbooks/post_maintenance_checks_survey.yml
     inventory: Post Maintenance Checks
-    ask_limit_on_launch: true
     become_enabled: false
     survey_enabled: true
     extra_vars:
@@ -259,7 +256,6 @@ controller_templates:
     project: Post Maintenance Checks
     playbook: playbooks/post_maintenance_checks_survey.yml
     inventory: Post Maintenance Checks
-    ask_limit_on_launch: true
     become_enabled: false
     survey_enabled: true
     extra_vars:
@@ -332,7 +328,6 @@ controller_templates:
     project: Post Maintenance Checks
     playbook: playbooks/post_maintenance_checks_survey.yml
     inventory: Post Maintenance Checks
-    ask_limit_on_launch: true
     become_enabled: false
     survey_enabled: true
     extra_vars:
@@ -388,7 +383,6 @@ controller_templates:
     project: Post Maintenance Checks
     playbook: playbooks/post_maintenance_checks_survey.yml
     inventory: Post Maintenance Checks
-    ask_limit_on_launch: true
     become_enabled: false
     survey_enabled: true
     extra_vars:
@@ -475,7 +469,6 @@ controller_templates:
     project: Post Maintenance Checks
     playbook: playbooks/post_maintenance_checks_survey.yml
     inventory: Post Maintenance Checks
-    ask_limit_on_launch: true
     become_enabled: false
     survey_enabled: true
     extra_vars:
@@ -521,7 +514,6 @@ controller_templates:
     project: Post Maintenance Checks
     playbook: playbooks/post_maintenance_checks_survey.yml
     inventory: Post Maintenance Checks
-    ask_limit_on_launch: true
     become_enabled: false
     survey_enabled: true
     extra_vars:

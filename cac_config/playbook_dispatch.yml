@@ -11,9 +11,6 @@
 #     -e controller_username=<user> \
 #     -e controller_password=<password>
 #
-# A "Post Maintenance Checks" inventory is created automatically as the default for all
-# job templates. Operators can override it at launch time via ask_inventory_on_launch.
-#
 - name: Configure AAP via Config as Code
   hosts: localhost
   connection: local
@@ -30,6 +27,13 @@
           - playbook_dispatch.yml
 
   tasks:
+    # Create inventories explicitly before dispatch because infra.aap_configuration.dispatch
+    # does not always process controller_inventories. Job templates reference
+    # "Post Maintenance Checks" by name, so it must exist before they are created.
+    - name: Create inventories
+      ansible.builtin.include_role:
+        name: infra.aap_configuration.controller_inventories
+
     - name: Apply AAP configuration
       ansible.builtin.include_role:
         name: infra.aap_configuration.dispatch
