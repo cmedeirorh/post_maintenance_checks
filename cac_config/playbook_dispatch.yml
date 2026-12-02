@@ -1,0 +1,32 @@
+---
+# Applies all CaC config files in cac_config/ to AAP using infra.aap_configuration.dispatch.
+# Mirrors the pattern from https://github.com/cmedeirorh/config_as_code
+#
+# Requirements:
+#   ansible-galaxy collection install -r collections/requirements.yml
+#
+# Usage:
+#   ansible-playbook cac_config/playbook_dispatch.yml \
+#     -e controller_hostname=<aap_host> \
+#     -e controller_username=<user> \
+#     -e controller_password=<password>
+#
+- name: Configure AAP via Config as Code
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  pre_tasks:
+    - name: Load all CaC configuration files
+      ansible.builtin.include_vars:
+        dir: "{{ playbook_dir }}"
+        extensions:
+          - yml
+          - yaml
+        ignore_files:
+          - playbook_dispatch.yml
+
+  tasks:
+    - name: Apply AAP configuration
+      ansible.builtin.include_role:
+        name: infra.aap_configuration.dispatch

@@ -1,0 +1,106 @@
+---
+controller_workflows:
+  - name: Post Maintenance | Full Validation Workflow
+    description: >-
+      Orchestrates all post-maintenance health checks in sequence:
+      system → services → applications → containers → PostgreSQL → filesystem → logs.
+      Each stage runs independently so a failure in one category does not block the others.
+    organization: Default
+    ask_inventory_on_launch: true
+    ask_limit_on_launch: true
+    survey_enabled: true
+    survey_spec:
+      name: Post Maintenance | Full Validation Workflow Survey
+      description: Select which check categories to include in this maintenance validation run
+      spec:
+        - question_name: Run system checks?
+          question_description: Check uptime, kernel version, disk space, and pending reboot status
+          variable: wf_run_system_checks
+          type: multiplechoice
+          choices: "true\nfalse"
+          default: "true"
+          required: true
+
+        - question_name: Run service checks?
+          question_description: Verify that required systemd services are active and enabled at boot
+          variable: wf_run_service_checks
+          type: multiplechoice
+          choices: "true\nfalse"
+          default: "true"
+          required: true
+
+        - question_name: Run application checks?
+          question_description: Verify application processes are running on expected ports and URLs
+          variable: wf_run_application_checks
+          type: multiplechoice
+          choices: "true\nfalse"
+          default: "false"
+          required: true
+
+        - question_name: Run container checks?
+          question_description: Verify Podman or Docker containers and pods are running
+          variable: wf_run_container_checks
+          type: multiplechoice
+          choices: "true\nfalse"
+          default: "false"
+          required: true
+
+        - question_name: Run PostgreSQL checks?
+          question_description: Verify PostgreSQL connectivity, version, databases, and replication lag
+          variable: wf_run_postgresql_checks
+          type: multiplechoice
+          choices: "true\nfalse"
+          default: "false"
+          required: true
+
+        - question_name: Run filesystem checks?
+          question_description: Verify mount points, LVM, and software RAID health
+          variable: wf_run_filesystem_checks
+          type: multiplechoice
+          choices: "true\nfalse"
+          default: "false"
+          required: true
+
+        - question_name: Run log/journal checks?
+          question_description: Scan the systemd journal for errors and custom patterns
+          variable: wf_run_log_checks
+          type: multiplechoice
+          choices: "true\nfalse"
+          default: "false"
+          required: true
+
+    simplified_workflow_nodes:
+      # ── Node: System checks ────────────────────────────────────────────────────
+      - identifier: system-checks
+        unified_job_template: Post Maintenance | System Checks
+        all_parents_must_converge: false
+
+      # ── Node: Service checks ───────────────────────────────────────────────────
+      - identifier: service-checks
+        unified_job_template: Post Maintenance | Service Checks
+        all_parents_must_converge: false
+
+      # ── Node: Application checks ───────────────────────────────────────────────
+      - identifier: application-checks
+        unified_job_template: Post Maintenance | Application Checks
+        all_parents_must_converge: false
+
+      # ── Node: Container checks ─────────────────────────────────────────────────
+      - identifier: container-checks
+        unified_job_template: Post Maintenance | Container Checks
+        all_parents_must_converge: false
+
+      # ── Node: PostgreSQL checks ────────────────────────────────────────────────
+      - identifier: postgresql-checks
+        unified_job_template: Post Maintenance | PostgreSQL Checks
+        all_parents_must_converge: false
+
+      # ── Node: Filesystem checks ────────────────────────────────────────────────
+      - identifier: filesystem-checks
+        unified_job_template: Post Maintenance | Filesystem Checks
+        all_parents_must_converge: false
+
+      # ── Node: Log/journal checks ───────────────────────────────────────────────
+      - identifier: log-checks
+        unified_job_template: Post Maintenance | Log and Journal Checks
+        all_parents_must_converge: false

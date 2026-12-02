@@ -29,6 +29,12 @@ An Ansible role that validates system health after a reboot, OS update, or patch
 - [Example Playbook](#example-playbook)
 - [Inventory Examples](#inventory-examples)
 - [Usage Scenarios](#usage-scenarios)
+- [AAP Integration (Config as Code)](#aap-integration-config-as-code)
+  - [What is included](#what-is-included)
+  - [Job Templates and Surveys](#job-templates-and-surveys)
+  - [Workflow](#workflow)
+  - [Applying the configuration](#applying-the-configuration)
+  - [Survey-aware playbook](#survey-aware-playbook)
 - [Project Structure](#project-structure)
 - [Supported Platforms](#supported-platforms)
 - [Contributing](#contributing)
@@ -622,13 +628,103 @@ health_check_postgresql_max_replication_lag_bytes: 10485760  # 10 MB
 
 ---
 
+## AAP Integration (Config as Code)
+
+The `cac_config/` directory contains declarative configuration for Ansible Automation Platform (AAP), managed via the [`infra.aap_configuration`](https://github.com/redhat-cop/aap_configuration) collection and its `dispatch` role. The pattern mirrors [cmedeirorh/config_as_code](https://github.com/cmedeirorh/config_as_code).
+
+### What is included
+
+| File | Resource type | Contents |
+|---|---|---|
+| `cac_config/organizations.yml` | `controller_organizations` | `Default` organization |
+| `cac_config/projects.yml` | `controller_projects` | `Post Maintenance Checks` project (SCM: git, auto-update on launch) |
+| `cac_config/job_templates.yml` | `controller_templates` | 8 job templates, one per check category, each with a survey |
+| `cac_config/workflow_job_templates.yml` | `controller_workflows` | 1 workflow that runs all check categories in parallel |
+| `cac_config/playbook_dispatch.yml` | — | Dispatch playbook — loads all YAML files and calls `infra.aap_configuration.dispatch` |
+
+### Job Templates and Surveys
+
+Each check category gets its own job template scoped to that category via `extra_vars`, with a survey that exposes every relevant variable to the operator at launch time.
+
+| Job Template | Survey variables |
+|---|---|
+| **Post Maintenance \| Full Health Check** | Toggle all 7 categories, plus retries and delay |
+| **Post Maintenance \| System Checks** | Uptime limit, expected kernel, disk mount points, free-space threshold, pending reboot toggle |
+| **Post Maintenance \| Service Checks** | Comma-separated list of systemd service names |
+| **Post Maintenance \| Application Checks** | Process name, TCP port, health URL, expected HTTP status |
+| **Post Maintenance \| Container Checks** | Comma-separated container names, runtime choice (`auto`/`podman`/`docker`) |
+| **Post Maintenance \| PostgreSQL Checks** | Host, port, database list, R/W test toggle, minimum version, max replication lag |
+| **Post Maintenance \| Filesystem Checks** | Mount points list, LVM check toggle, RAID check toggle |
+| **Post Maintenance \| Log and Journal Checks** | Journal error scan toggle, fail-on-errors toggle, comma-separated custom patterns |
+
+All templates set `ask_inventory_on_launch: true` and `ask_limit_on_launch: true` so the operator picks the target hosts at job launch.
+
+### Workflow
+
+**Post Maintenance \| Full Validation Workflow** orchestrates all 8 job templates. A top-level survey lets the operator select which categories to include in the run. Each node runs independently — a failure in one category does not block the others.
+
+```
+Launch workflow
+       │
+       ├─► System Checks
+       ├─► Service Checks
+       ├─► Application Checks
+       ├─► Container Checks
+       ├─► PostgreSQL Checks
+       ├─► Filesystem Checks
+       └─► Log and Journal Checks
+```
+
+### Applying the configuration
+
+Install the required collections, then run the dispatch playbook:
+
+```bash
+# Install collections
+ansible-galaxy collection install -r collections/requirements.yml
+
+# Apply to AAP
+ansible-playbook cac_config/playbook_dispatch.yml \
+  -e controller_hostname=<aap_host> \
+  -e controller_username=<user> \
+  -e controller_password=<password>
+```
+
+The dispatch playbook uses `include_vars: dir:` to load every YAML file in `cac_config/` automatically, then delegates to `infra.aap_configuration.dispatch` which idempotently reconciles each resource.
+
+### Survey-aware playbook
+
+Survey answers for list-type variables (services, containers, databases, etc.) are passed as comma-separated strings because AAP surveys do not support structured types. `playbooks/post_maintenance_checks_survey.yml` is a wrapper that converts those strings into the YAML lists the role expects before calling the role:
+
+| Survey variable (string) | Role variable (list) |
+|---|---|
+| `health_check_services_csv` | `health_check_services` (list of `{name: ...}` dicts) |
+| `health_check_system_disk_check_mounts_csv` | `health_check_system_disk_check_mounts` |
+| `health_check_filesystem_check_mounts_csv` | `health_check_filesystem_check_mounts` |
+| `health_check_postgresql_databases_csv` | `health_check_postgresql_databases` |
+| `health_check_containers_csv` | `health_check_containers` (list of `{name: ..., runtime: ...}` dicts) |
+| `health_check_log_patterns_csv` | `health_check_log_patterns` |
+
+All survey-scoped job templates use this playbook. The standard `post_maintenance_checks.yml` and `post_maintenance_checks_simple.yml` accept native YAML lists and are unaffected.
+
+---
+
 ## Project Structure
 
 ```
 post_maintenance_checks/
+├── cac_config/                            # Config as Code for AAP (infra.aap_configuration)
+│   ├── organizations.yml                  # controller_organizations
+│   ├── projects.yml                       # controller_projects
+│   ├── job_templates.yml                  # controller_templates (8 job templates with surveys)
+│   ├── workflow_job_templates.yml         # controller_workflows (full validation workflow)
+│   └── playbook_dispatch.yml             # dispatch playbook — apply all CaC to AAP
+├── collections/
+│   └── requirements.yml                  # containers.podman, infra.aap_configuration, ansible.controller
 ├── playbooks/
 │   ├── post_maintenance_checks.yml        # ready-to-run example playbook
-│   └── post_maintenance_checks_simple.yml # minimal playbook (role defaults only)
+│   ├── post_maintenance_checks_simple.yml # minimal playbook (role defaults only)
+│   └── post_maintenance_checks_survey.yml # survey-aware wrapper (converts CSV survey answers to lists)
 ├── roles/
 │   └── post_maintenance_checks/
 │       ├── defaults/

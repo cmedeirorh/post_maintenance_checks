@@ -1,0 +1,560 @@
+---
+controller_templates:
+
+  # ── Full post-maintenance check (all categories) ──────────────────────────────
+  - name: Post Maintenance | Full Health Check
+    description: Run all post-maintenance health check categories with survey-driven variables
+    job_type: run
+    organization: Default
+    project: Post Maintenance Checks
+    playbook: playbooks/post_maintenance_checks_survey.yml
+    ask_inventory_on_launch: true
+    ask_limit_on_launch: true
+    ask_variables_on_launch: true
+    become_enabled: false
+    survey_enabled: true
+    survey_spec:
+      name: Post Maintenance | Full Health Check Survey
+      description: Configure which check categories to enable and their parameters
+      spec:
+        - question_name: Enable system checks?
+          question_description: Check uptime, kernel version, disk space, and pending reboot
+          variable: health_check_system_enabled
+          type: multiplechoice
+          choices: "true\nfalse"
+          default: "true"
+          required: true
+
+        - question_name: Maximum uptime (seconds)
+          question_description: "Assert uptime is below this many seconds to verify a reboot occurred. Set 0 to skip. Example: 3600 = must have rebooted within the last hour"
+          variable: health_check_system_max_uptime_seconds
+          type: integer
+          default: 0
+          min: 0
+          required: false
+
+        - question_name: Expected kernel version
+          question_description: "Exact kernel version string from `uname -r`. Leave empty to skip. Example: 5.14.0-427.13.1.el9_4.x86_64"
+          variable: health_check_system_expected_kernel
+          type: text
+          default: ""
+          required: false
+
+        - question_name: Minimum free disk space (%)
+          question_description: Minimum acceptable free disk space percentage on checked mount points
+          variable: health_check_system_disk_min_free_percent
+          type: integer
+          default: 15
+          min: 1
+          max: 99
+          required: false
+
+        - question_name: Check pending reboot?
+          question_description: "Verify no secondary reboot is required after patching (uses needs-restarting on RHEL or /var/run/reboot-required on Debian)"
+          variable: health_check_system_check_pending_reboot
+          type: multiplechoice
+          choices: "true\nfalse"
+          default: "false"
+          required: false
+
+        - question_name: Enable service checks?
+          question_description: Verify that required systemd services are active and enabled at boot
+          variable: health_check_services_enabled
+          type: multiplechoice
+          choices: "true\nfalse"
+          default: "true"
+          required: true
+
+        - question_name: Enable application checks?
+          question_description: Verify that application processes are running and listening on expected ports/URLs
+          variable: health_check_applications_enabled
+          type: multiplechoice
+          choices: "true\nfalse"
+          default: "false"
+          required: true
+
+        - question_name: Enable container checks?
+          question_description: Verify that Podman or Docker containers/pods are running
+          variable: health_check_containers_enabled
+          type: multiplechoice
+          choices: "true\nfalse"
+          default: "false"
+          required: true
+
+        - question_name: Enable PostgreSQL checks?
+          question_description: Verify PostgreSQL is reachable, check version, databases, and replication lag
+          variable: health_check_postgresql_enabled
+          type: multiplechoice
+          choices: "true\nfalse"
+          default: "false"
+          required: true
+
+        - question_name: Enable filesystem checks?
+          question_description: Verify mount points are present and check LVM/RAID health
+          variable: health_check_filesystem_enabled
+          type: multiplechoice
+          choices: "true\nfalse"
+          default: "false"
+          required: true
+
+        - question_name: Enable log/journal checks?
+          question_description: Scan the systemd journal for errors and custom patterns in the current boot
+          variable: health_check_log_enabled
+          type: multiplechoice
+          choices: "true\nfalse"
+          default: "false"
+          required: true
+
+        - question_name: Check retries
+          question_description: How many times to retry each check before failing (useful right after a reboot)
+          variable: health_check_retries
+          type: integer
+          default: 5
+          min: 1
+          max: 30
+          required: false
+
+        - question_name: Retry delay (seconds)
+          question_description: Seconds to wait between retries
+          variable: health_check_delay
+          type: integer
+          default: 10
+          min: 1
+          max: 120
+          required: false
+
+  # ── System checks only ────────────────────────────────────────────────────────
+  - name: Post Maintenance | System Checks
+    description: Check uptime, kernel version, disk space, and pending reboot status
+    job_type: run
+    organization: Default
+    project: Post Maintenance Checks
+    playbook: playbooks/post_maintenance_checks_survey.yml
+    ask_inventory_on_launch: true
+    ask_limit_on_launch: true
+    become_enabled: false
+    survey_enabled: true
+    extra_vars:
+      health_check_system_enabled: true
+      health_check_services_enabled: false
+      health_check_applications_enabled: false
+      health_check_containers_enabled: false
+      health_check_postgresql_enabled: false
+      health_check_filesystem_enabled: false
+      health_check_log_enabled: false
+    survey_spec:
+      name: Post Maintenance | System Checks Survey
+      description: Configure system-level checks
+      spec:
+        - question_name: Maximum uptime (seconds)
+          question_description: "Assert uptime is below this many seconds to verify a reboot occurred. Set 0 to skip. Example: 3600 = must have rebooted within the last hour"
+          variable: health_check_system_max_uptime_seconds
+          type: integer
+          default: 0
+          min: 0
+          required: false
+
+        - question_name: Expected kernel version
+          question_description: "Exact kernel version string from `uname -r`. Leave empty to skip. Example: 5.14.0-427.13.1.el9_4.x86_64"
+          variable: health_check_system_expected_kernel
+          type: text
+          default: ""
+          required: false
+
+        - question_name: Disk mount points to check
+          question_description: "Comma-separated mount points to check for free disk space. Example: /,/boot,/var"
+          variable: health_check_system_disk_check_mounts_csv
+          type: text
+          default: "/"
+          required: false
+
+        - question_name: Minimum free disk space (%)
+          question_description: Minimum acceptable free disk space percentage on the checked mount points
+          variable: health_check_system_disk_min_free_percent
+          type: integer
+          default: 15
+          min: 1
+          max: 99
+          required: false
+
+        - question_name: Check pending reboot?
+          question_description: Verify no secondary reboot is required after patching
+          variable: health_check_system_check_pending_reboot
+          type: multiplechoice
+          choices: "true\nfalse"
+          default: "false"
+          required: false
+
+        - question_name: Check retries
+          question_description: How many times to retry each check before failing
+          variable: health_check_retries
+          type: integer
+          default: 5
+          min: 1
+          max: 30
+          required: false
+
+        - question_name: Retry delay (seconds)
+          question_description: Seconds to wait between retries
+          variable: health_check_delay
+          type: integer
+          default: 10
+          min: 1
+          max: 120
+          required: false
+
+  # ── Service checks only ───────────────────────────────────────────────────────
+  - name: Post Maintenance | Service Checks
+    description: Verify that required systemd services are active and enabled at boot
+    job_type: run
+    organization: Default
+    project: Post Maintenance Checks
+    playbook: playbooks/post_maintenance_checks_survey.yml
+    ask_inventory_on_launch: true
+    ask_limit_on_launch: true
+    become_enabled: false
+    survey_enabled: true
+    extra_vars:
+      health_check_system_enabled: false
+      health_check_services_enabled: true
+      health_check_applications_enabled: false
+      health_check_containers_enabled: false
+      health_check_postgresql_enabled: false
+      health_check_filesystem_enabled: false
+      health_check_log_enabled: false
+    survey_spec:
+      name: Post Maintenance | Service Checks Survey
+      description: Specify which systemd services must be active after maintenance
+      spec:
+        - question_name: Services to check
+          question_description: "Comma-separated list of systemd service names that must be active. Example: sshd,nginx,firewalld,crond"
+          variable: health_check_services_csv
+          type: text
+          default: "sshd,firewalld"
+          required: true
+
+        - question_name: Check retries
+          question_description: How many times to retry each check before failing
+          variable: health_check_retries
+          type: integer
+          default: 5
+          min: 1
+          max: 30
+          required: false
+
+        - question_name: Retry delay (seconds)
+          question_description: Seconds to wait between retries
+          variable: health_check_delay
+          type: integer
+          default: 10
+          min: 1
+          max: 120
+          required: false
+
+  # ── Application checks only ───────────────────────────────────────────────────
+  - name: Post Maintenance | Application Checks
+    description: Verify application processes are running and responding on expected ports and URLs
+    job_type: run
+    organization: Default
+    project: Post Maintenance Checks
+    playbook: playbooks/post_maintenance_checks_survey.yml
+    ask_inventory_on_launch: true
+    ask_limit_on_launch: true
+    become_enabled: false
+    survey_enabled: true
+    extra_vars:
+      health_check_system_enabled: false
+      health_check_services_enabled: false
+      health_check_applications_enabled: true
+      health_check_containers_enabled: false
+      health_check_postgresql_enabled: false
+      health_check_filesystem_enabled: false
+      health_check_log_enabled: false
+    survey_spec:
+      name: Post Maintenance | Application Checks Survey
+      description: Specify which applications to verify after maintenance
+      spec:
+        - question_name: Application process name
+          question_description: "Process name to verify via pgrep. Example: gunicorn"
+          variable: health_check_app_process
+          type: text
+          default: ""
+          required: false
+
+        - question_name: Application TCP port
+          question_description: "TCP port that must be listening. Example: 8080"
+          variable: health_check_app_port
+          type: integer
+          default: 8080
+          min: 1
+          max: 65535
+          required: false
+
+        - question_name: Application health URL
+          question_description: "HTTP/HTTPS URL that must return a 2xx status. Example: http://localhost:8080/health"
+          variable: health_check_app_url
+          type: text
+          default: ""
+          required: false
+
+        - question_name: Expected HTTP status code
+          question_description: Expected HTTP response code for the health URL
+          variable: health_check_app_url_status
+          type: integer
+          default: 200
+          min: 100
+          max: 599
+          required: false
+
+        - question_name: Check retries
+          question_description: How many times to retry each check before failing
+          variable: health_check_retries
+          type: integer
+          default: 5
+          min: 1
+          max: 30
+          required: false
+
+        - question_name: Retry delay (seconds)
+          question_description: Seconds to wait between retries
+          variable: health_check_delay
+          type: integer
+          default: 10
+          min: 1
+          max: 120
+          required: false
+
+  # ── Container checks only ─────────────────────────────────────────────────────
+  - name: Post Maintenance | Container Checks
+    description: Verify Podman or Docker containers and pods are in a running state
+    job_type: run
+    organization: Default
+    project: Post Maintenance Checks
+    playbook: playbooks/post_maintenance_checks_survey.yml
+    ask_inventory_on_launch: true
+    ask_limit_on_launch: true
+    become_enabled: false
+    survey_enabled: true
+    extra_vars:
+      health_check_system_enabled: false
+      health_check_services_enabled: false
+      health_check_applications_enabled: false
+      health_check_containers_enabled: true
+      health_check_postgresql_enabled: false
+      health_check_filesystem_enabled: false
+      health_check_log_enabled: false
+    survey_spec:
+      name: Post Maintenance | Container Checks Survey
+      description: Specify which containers or pods must be running after maintenance
+      spec:
+        - question_name: Container names to check
+          question_description: "Comma-separated list of container or pod names. Example: my-web-app,redis,nginx"
+          variable: health_check_containers_csv
+          type: text
+          default: ""
+          required: true
+
+        - question_name: Container runtime
+          question_description: Container runtime to use. 'auto' uses podman if available, otherwise docker
+          variable: health_check_containers_runtime
+          type: multiplechoice
+          choices: "auto\npodman\ndocker"
+          default: "auto"
+          required: false
+
+        - question_name: Check retries
+          question_description: How many times to retry each check before failing
+          variable: health_check_retries
+          type: integer
+          default: 5
+          min: 1
+          max: 30
+          required: false
+
+        - question_name: Retry delay (seconds)
+          question_description: Seconds to wait between retries
+          variable: health_check_delay
+          type: integer
+          default: 10
+          min: 1
+          max: 120
+          required: false
+
+  # ── PostgreSQL checks only ────────────────────────────────────────────────────
+  - name: Post Maintenance | PostgreSQL Checks
+    description: Verify PostgreSQL is reachable, check version, database existence, and replication lag
+    job_type: run
+    organization: Default
+    project: Post Maintenance Checks
+    playbook: playbooks/post_maintenance_checks_survey.yml
+    ask_inventory_on_launch: true
+    ask_limit_on_launch: true
+    become_enabled: false
+    survey_enabled: true
+    extra_vars:
+      health_check_system_enabled: false
+      health_check_services_enabled: false
+      health_check_applications_enabled: false
+      health_check_containers_enabled: false
+      health_check_postgresql_enabled: true
+      health_check_filesystem_enabled: false
+      health_check_log_enabled: false
+    survey_spec:
+      name: Post Maintenance | PostgreSQL Checks Survey
+      description: Configure PostgreSQL connectivity and health checks
+      spec:
+        - question_name: PostgreSQL host
+          question_description: Hostname or IP address of the PostgreSQL server
+          variable: health_check_postgresql_host
+          type: text
+          default: "localhost"
+          required: true
+
+        - question_name: PostgreSQL port
+          question_description: TCP port PostgreSQL is listening on
+          variable: health_check_postgresql_port
+          type: integer
+          default: 5432
+          min: 1
+          max: 65535
+          required: false
+
+        - question_name: Databases to verify
+          question_description: "Comma-separated list of database names that must exist. Example: myappdb,anotherdb"
+          variable: health_check_postgresql_databases_csv
+          type: text
+          default: ""
+          required: false
+
+        - question_name: Run read/write test?
+          question_description: Create, select, and drop a temporary table to verify write access in each database
+          variable: health_check_postgresql_run_rw_test
+          type: multiplechoice
+          choices: "true\nfalse"
+          default: "false"
+          required: false
+
+        - question_name: Minimum PostgreSQL version
+          question_description: "Minimum acceptable major version. Example: 14. Leave empty to skip."
+          variable: health_check_postgresql_min_version
+          type: text
+          default: ""
+          required: false
+
+        - question_name: Max replication lag (bytes)
+          question_description: Maximum replication lag in bytes before the check fails. Set 0 to skip. Only meaningful on a primary with active standbys.
+          variable: health_check_postgresql_max_replication_lag_bytes
+          type: integer
+          default: 0
+          min: 0
+          required: false
+
+        - question_name: Check retries
+          question_description: How many times to retry each check before failing
+          variable: health_check_retries
+          type: integer
+          default: 5
+          min: 1
+          max: 30
+          required: false
+
+        - question_name: Retry delay (seconds)
+          question_description: Seconds to wait between retries
+          variable: health_check_delay
+          type: integer
+          default: 10
+          min: 1
+          max: 120
+          required: false
+
+  # ── Filesystem checks only ────────────────────────────────────────────────────
+  - name: Post Maintenance | Filesystem Checks
+    description: Verify mount points are present and check LVM and software RAID health
+    job_type: run
+    organization: Default
+    project: Post Maintenance Checks
+    playbook: playbooks/post_maintenance_checks_survey.yml
+    ask_inventory_on_launch: true
+    ask_limit_on_launch: true
+    become_enabled: false
+    survey_enabled: true
+    extra_vars:
+      health_check_system_enabled: false
+      health_check_services_enabled: false
+      health_check_applications_enabled: false
+      health_check_containers_enabled: false
+      health_check_postgresql_enabled: false
+      health_check_filesystem_enabled: true
+      health_check_log_enabled: false
+    survey_spec:
+      name: Post Maintenance | Filesystem Checks Survey
+      description: Configure filesystem mount and storage health checks
+      spec:
+        - question_name: Mount points to verify
+          question_description: "Comma-separated list of mount points that must be present. Example: /mnt/data,/mnt/backup"
+          variable: health_check_filesystem_check_mounts_csv
+          type: text
+          default: ""
+          required: false
+
+        - question_name: Check LVM health?
+          question_description: Verify LVM volume group health with `vgs` (requires lvm2 package)
+          variable: health_check_filesystem_check_lvm
+          type: multiplechoice
+          choices: "true\nfalse"
+          default: "false"
+          required: false
+
+        - question_name: Check software RAID?
+          question_description: Check mdadm software RAID arrays for degraded state via /proc/mdstat
+          variable: health_check_filesystem_check_raid
+          type: multiplechoice
+          choices: "true\nfalse"
+          default: "false"
+          required: false
+
+  # ── Log/journal checks only ───────────────────────────────────────────────────
+  - name: Post Maintenance | Log and Journal Checks
+    description: Scan the systemd journal for errors and custom patterns in the current boot
+    job_type: run
+    organization: Default
+    project: Post Maintenance Checks
+    playbook: playbooks/post_maintenance_checks_survey.yml
+    ask_inventory_on_launch: true
+    ask_limit_on_launch: true
+    become_enabled: false
+    survey_enabled: true
+    extra_vars:
+      health_check_system_enabled: false
+      health_check_services_enabled: false
+      health_check_applications_enabled: false
+      health_check_containers_enabled: false
+      health_check_postgresql_enabled: false
+      health_check_filesystem_enabled: false
+      health_check_log_enabled: true
+    survey_spec:
+      name: Post Maintenance | Log and Journal Checks Survey
+      description: Configure journal error scanning and custom log pattern matching
+      spec:
+        - question_name: Scan journal for errors?
+          question_description: Scan the systemd journal for priority 3 and above (errors/criticals) in the current boot
+          variable: health_check_log_journal_errors
+          type: multiplechoice
+          choices: "true\nfalse"
+          default: "true"
+          required: true
+
+        - question_name: Fail on journal errors?
+          question_description: "If true, the job fails when journal errors are detected. If false, errors are reported as warnings only."
+          variable: health_check_log_fail_on_journal_errors
+          type: multiplechoice
+          choices: "true\nfalse"
+          default: "false"
+          required: false
+
+        - question_name: Custom log patterns
+          question_description: "Comma-separated regex patterns to search for in the current boot journal. Example: segfault,OOM killer,kernel panic"
+          variable: health_check_log_patterns_csv
+          type: text
+          default: ""
+          required: false

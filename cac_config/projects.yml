@@ -1,0 +1,12 @@
+---
+controller_projects:
+  - name: Post Maintenance Checks
+    description: Post-maintenance health check playbooks for validating system state after patching or reboots
+    organization: Default
+    scm_type: git
+    scm_url: https://github.com/cmedeirorh/post_maintenance_checks
+    scm_branch: main
+    scm_clean: false
+    scm_delete_on_update: false
+    scm_update_on_launch: true
+    wait: true

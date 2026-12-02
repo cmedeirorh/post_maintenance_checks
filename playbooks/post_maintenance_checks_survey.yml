@@ -1,0 +1,99 @@
+---
+# Survey-aware wrapper for post_maintenance_checks role.
+# Converts comma-separated survey strings into the YAML lists the role expects.
+# Used by the AAP job templates that have surveys.
+#
+- name: Post-maintenance health checks (survey-driven)
+  hosts: all
+  gather_facts: true
+  become: false
+
+  pre_tasks:
+    - name: Survey | convert services CSV to list
+      ansible.builtin.set_fact:
+        health_check_services: "{{ health_check_services | default([]) + [{'name': item | trim}] }}"
+      loop: "{{ health_check_services_csv.split(',') | select('ne', '') | list }}"
+      when:
+        - health_check_services_csv is defined
+        - health_check_services_csv | length > 0
+
+    - name: Survey | convert disk mount points CSV to list
+      ansible.builtin.set_fact:
+        health_check_system_disk_check_mounts: >-
+          {{
+            health_check_system_disk_check_mounts_csv.split(',')
+            | map('trim')
+            | select('ne', '')
+            | list
+          }}
+      when:
+        - health_check_system_disk_check_mounts_csv is defined
+        - health_check_system_disk_check_mounts_csv | length > 0
+
+    - name: Survey | convert filesystem mount points CSV to list
+      ansible.builtin.set_fact:
+        health_check_filesystem_check_mounts: >-
+          {{
+            health_check_filesystem_check_mounts_csv.split(',')
+            | map('trim')
+            | select('ne', '')
+            | list
+          }}
+      when:
+        - health_check_filesystem_check_mounts_csv is defined
+        - health_check_filesystem_check_mounts_csv | length > 0
+
+    - name: Survey | convert PostgreSQL databases CSV to list
+      ansible.builtin.set_fact:
+        health_check_postgresql_databases: >-
+          {{
+            health_check_postgresql_databases_csv.split(',')
+            | map('trim')
+            | select('ne', '')
+            | list
+          }}
+      when:
+        - health_check_postgresql_databases_csv is defined
+        - health_check_postgresql_databases_csv | length > 0
+
+    - name: Survey | convert log patterns CSV to list
+      ansible.builtin.set_fact:
+        health_check_log_patterns: >-
+          {{
+            health_check_log_patterns_csv.split(',')
+            | map('trim')
+            | select('ne', '')
+            | list
+          }}
+      when:
+        - health_check_log_patterns_csv is defined
+        - health_check_log_patterns_csv | length > 0
+
+    - name: Survey | build single application entry from survey fields
+      ansible.builtin.set_fact:
+        health_check_applications:
+          - name: Application
+            process: "{{ health_check_app_process | default('') }}"
+            port: "{{ health_check_app_port | default(omit) }}"
+            url: "{{ health_check_app_url | default('') }}"
+            url_status: "{{ health_check_app_url_status | default(200) }}"
+      when:
+        - health_check_applications_enabled | default(false) | bool
+        - health_check_applications is not defined or health_check_applications | length == 0
+
+    - name: Survey | build container list from survey fields
+      ansible.builtin.set_fact:
+        health_check_containers: >-
+          {{
+            health_check_containers | default([]) + [{
+              'name': item | trim,
+              'runtime': health_check_containers_runtime | default('auto')
+            }]
+          }}
+      loop: "{{ health_check_containers_csv.split(',') | select('ne', '') | list }}"
+      when:
+        - health_check_containers_csv is defined
+        - health_check_containers_csv | length > 0
+
+  roles:
+    - role: post_maintenance_checks

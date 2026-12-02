@@ -1,3 +1,7 @@
 ---
 collections:
   - name: containers.podman
+  - name: ansible.platform
+  - name: ansible.controller
+  - name: infra.aap_configuration
+    version: ">=4.7.0"
