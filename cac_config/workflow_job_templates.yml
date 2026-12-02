@@ -70,45 +70,54 @@ controller_workflows:
           default: "false"
           required: true
 
-    simplified_workflow_nodes:
-      # ── Node: System checks ────────────────────────────────────────────────────
-      - identifier: system-checks
-        unified_job_template: Post Maintenance | System Checks
-        inventory: Post Maintenance Checks
-        all_parents_must_converge: false
+# Nodes are defined separately using the full format so that inventory is correctly
+# passed to the AAP API. simplified_workflow_nodes silently drops the inventory field.
+controller_workflow_job_template_nodes:
+  - identifier: system-checks
+    workflow_job_template: Post Maintenance | Full Validation Workflow
+    unified_job_template: Post Maintenance | System Checks
+    organization: Default
+    inventory: Post Maintenance Checks
+    all_parents_must_converge: false
 
-      # ── Node: Service checks ───────────────────────────────────────────────────
-      - identifier: service-checks
-        unified_job_template: Post Maintenance | Service Checks
-        inventory: Post Maintenance Checks
-        all_parents_must_converge: false
+  - identifier: service-checks
+    workflow_job_template: Post Maintenance | Full Validation Workflow
+    unified_job_template: Post Maintenance | Service Checks
+    organization: Default
+    inventory: Post Maintenance Checks
+    all_parents_must_converge: false
 
-      # ── Node: Application checks ───────────────────────────────────────────────
-      - identifier: application-checks
-        unified_job_template: Post Maintenance | Application Checks
-        inventory: Post Maintenance Checks
-        all_parents_must_converge: false
+  - identifier: application-checks
+    workflow_job_template: Post Maintenance | Full Validation Workflow
+    unified_job_template: Post Maintenance | Application Checks
+    organization: Default
+    inventory: Post Maintenance Checks
+    all_parents_must_converge: false
 
-      # ── Node: Container checks ─────────────────────────────────────────────────
-      - identifier: container-checks
-        unified_job_template: Post Maintenance | Container Checks
-        inventory: Post Maintenance Checks
-        all_parents_must_converge: false
+  - identifier: container-checks
+    workflow_job_template: Post Maintenance | Full Validation Workflow
+    unified_job_template: Post Maintenance | Container Checks
+    organization: Default
+    inventory: Post Maintenance Checks
+    all_parents_must_converge: false
 
-      # ── Node: PostgreSQL checks ────────────────────────────────────────────────
-      - identifier: postgresql-checks
-        unified_job_template: Post Maintenance | PostgreSQL Checks
-        inventory: Post Maintenance Checks
-        all_parents_must_converge: false
+  - identifier: postgresql-checks
+    workflow_job_template: Post Maintenance | Full Validation Workflow
+    unified_job_template: Post Maintenance | PostgreSQL Checks
+    organization: Default
+    inventory: Post Maintenance Checks
+    all_parents_must_converge: false
 
-      # ── Node: Filesystem checks ────────────────────────────────────────────────
-      - identifier: filesystem-checks
-        unified_job_template: Post Maintenance | Filesystem Checks
-        inventory: Post Maintenance Checks
-        all_parents_must_converge: false
+  - identifier: filesystem-checks
+    workflow_job_template: Post Maintenance | Full Validation Workflow
+    unified_job_template: Post Maintenance | Filesystem Checks
+    organization: Default
+    inventory: Post Maintenance Checks
+    all_parents_must_converge: false
 
-      # ── Node: Log/journal checks ───────────────────────────────────────────────
-      - identifier: log-checks
-        unified_job_template: Post Maintenance | Log and Journal Checks
-        inventory: Post Maintenance Checks
-        all_parents_must_converge: false
+  - identifier: log-checks
+    workflow_job_template: Post Maintenance | Full Validation Workflow
+    unified_job_template: Post Maintenance | Log and Journal Checks
+    organization: Default
+    inventory: Post Maintenance Checks
+    all_parents_must_converge: false
