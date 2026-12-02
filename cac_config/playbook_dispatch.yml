@@ -5,17 +5,17 @@
 # Requirements:
 #   ansible-galaxy collection install -r collections/requirements.yml
 #
-# Required variable:
+# Optional variable:
 #   aap_target_inventory  — the AAP inventory name to set as the default on all job templates
-#                           and workflow nodes. The templates still have ask_inventory_on_launch: true
-#                           so this default can be overridden at launch time.
+#                           and workflow nodes. Defaults to "Default". The templates still have
+#                           ask_inventory_on_launch: true so this default can be overridden at launch time.
 #
 # Usage:
 #   ansible-playbook cac_config/playbook_dispatch.yml \
 #     -e controller_hostname=<aap_host> \
 #     -e controller_username=<user> \
 #     -e controller_password=<password> \
-#     -e aap_target_inventory='My Inventory'
+#     -e aap_target_inventory='My Inventory'   # optional, defaults to "Default"
 #
 - name: Configure AAP via Config as Code
   hosts: localhost
@@ -23,14 +23,10 @@
   gather_facts: false
 
   pre_tasks:
-    - name: Validate required variables
-      ansible.builtin.assert:
-        that:
-          - aap_target_inventory is defined
-          - aap_target_inventory | length > 0
-        fail_msg: >-
-          aap_target_inventory must be set to the name of an existing AAP inventory.
-          Pass it with: -e aap_target_inventory='Your Inventory Name'
+    - name: Set default inventory if not provided
+      ansible.builtin.set_fact:
+        aap_target_inventory: "Default"
+      when: aap_target_inventory is not defined or aap_target_inventory | length == 0
 
     - name: Load all CaC configuration files
       ansible.builtin.include_vars:
