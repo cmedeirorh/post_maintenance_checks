@@ -687,8 +687,13 @@ ansible-galaxy collection install -r collections/requirements.yml
 ansible-playbook cac_config/playbook_dispatch.yml \
   -e controller_hostname=<aap_host> \
   -e controller_username=<user> \
-  -e controller_password=<password>
+  -e controller_password=<password> \
+  -e aap_target_inventory='My Inventory'
 ```
+
+`aap_target_inventory` is **required**. It must match the name of an existing inventory in your AAP instance. It is set as the default inventory on every job template and workflow node so that AAP's API can validate the resources at creation time — the templates still have `ask_inventory_on_launch: true`, so the default can always be overridden at launch time.
+
+> **Why is this required?** AAP's workflow node creation API validates that the referenced job template has all resources needed to start. If a job template has `ask_inventory_on_launch: true` but no default inventory, AAP returns `resources_needed_to_start: [inventory]`, which `infra.aap_configuration` treats as a creation error. Setting a default inventory resolves this while keeping the ask-on-launch flexibility.
 
 The dispatch playbook uses `include_vars: dir:` to load every YAML file in `cac_config/` automatically, then delegates to `infra.aap_configuration.dispatch` which idempotently reconciles each resource.
 
