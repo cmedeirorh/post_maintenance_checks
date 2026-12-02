@@ -25,7 +25,7 @@
   pre_tasks:
     - name: Set default inventory if not provided
       ansible.builtin.set_fact:
-        aap_target_inventory: "Default"
+        aap_target_inventory: "Demo Inventory"
       when: aap_target_inventory is not defined or aap_target_inventory | length == 0
 
     - name: Load all CaC configuration files
