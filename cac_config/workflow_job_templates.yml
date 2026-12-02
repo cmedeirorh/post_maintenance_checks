@@ -7,6 +7,7 @@ controller_workflows:
       Each stage runs independently so a failure in one category does not block the others.
     organization: Default
     ask_inventory_on_launch: true
+    inventory: '{{ aap_target_inventory }}'
     ask_limit_on_launch: true
     survey_enabled: true
     survey_spec:
