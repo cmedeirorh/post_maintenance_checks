@@ -7,7 +7,7 @@ controller_workflows:
       Each stage runs independently so a failure in one category does not block the others.
     organization: Default
     ask_inventory_on_launch: true
-    inventory: '{{ aap_target_inventory }}'
+    inventory: Post Maintenance Checks
     ask_limit_on_launch: true
     survey_enabled: true
     survey_spec:
@@ -74,41 +74,41 @@ controller_workflows:
       # ── Node: System checks ────────────────────────────────────────────────────
       - identifier: system-checks
         unified_job_template: Post Maintenance | System Checks
-        inventory: "{{ aap_target_inventory }}"
+        inventory: Post Maintenance Checks
         all_parents_must_converge: false
 
       # ── Node: Service checks ───────────────────────────────────────────────────
       - identifier: service-checks
         unified_job_template: Post Maintenance | Service Checks
-        inventory: "{{ aap_target_inventory }}"
+        inventory: Post Maintenance Checks
         all_parents_must_converge: false
 
       # ── Node: Application checks ───────────────────────────────────────────────
       - identifier: application-checks
         unified_job_template: Post Maintenance | Application Checks
-        inventory: "{{ aap_target_inventory }}"
+        inventory: Post Maintenance Checks
         all_parents_must_converge: false
 
       # ── Node: Container checks ─────────────────────────────────────────────────
       - identifier: container-checks
         unified_job_template: Post Maintenance | Container Checks
-        inventory: "{{ aap_target_inventory }}"
+        inventory: Post Maintenance Checks
         all_parents_must_converge: false
 
       # ── Node: PostgreSQL checks ────────────────────────────────────────────────
       - identifier: postgresql-checks
         unified_job_template: Post Maintenance | PostgreSQL Checks
-        inventory: "{{ aap_target_inventory }}"
+        inventory: Post Maintenance Checks
         all_parents_must_converge: false
 
       # ── Node: Filesystem checks ────────────────────────────────────────────────
       - identifier: filesystem-checks
         unified_job_template: Post Maintenance | Filesystem Checks
-        inventory: "{{ aap_target_inventory }}"
+        inventory: Post Maintenance Checks
         all_parents_must_converge: false
 
       # ── Node: Log/journal checks ───────────────────────────────────────────────
       - identifier: log-checks
         unified_job_template: Post Maintenance | Log and Journal Checks
-        inventory: "{{ aap_target_inventory }}"
+        inventory: Post Maintenance Checks
         all_parents_must_converge: false

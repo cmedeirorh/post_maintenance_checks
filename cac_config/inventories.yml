@@ -1,0 +1,8 @@
+---
+controller_inventories:
+  - name: Post Maintenance Checks
+    organization: Default
+    description: >-
+      Placeholder inventory used as the default on all Post Maintenance job templates.
+      Override at launch time via ask_inventory_on_launch or the workflow survey.
+      Add your target hosts here or select a different inventory when launching.

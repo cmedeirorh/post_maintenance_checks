@@ -8,7 +8,7 @@ controller_templates:
     organization: Default
     project: Post Maintenance Checks
     playbook: playbooks/post_maintenance_checks_survey.yml
-    inventory: "{{ aap_target_inventory }}"
+    inventory: Post Maintenance Checks
     ask_inventory_on_launch: true
     ask_limit_on_launch: true
     ask_variables_on_launch: true
@@ -131,7 +131,7 @@ controller_templates:
     organization: Default
     project: Post Maintenance Checks
     playbook: playbooks/post_maintenance_checks_survey.yml
-    inventory: "{{ aap_target_inventory }}"
+    inventory: Post Maintenance Checks
     ask_inventory_on_launch: true
     ask_limit_on_launch: true
     become_enabled: false
@@ -212,7 +212,7 @@ controller_templates:
     organization: Default
     project: Post Maintenance Checks
     playbook: playbooks/post_maintenance_checks_survey.yml
-    inventory: "{{ aap_target_inventory }}"
+    inventory: Post Maintenance Checks
     ask_inventory_on_launch: true
     ask_limit_on_launch: true
     become_enabled: false
@@ -261,7 +261,7 @@ controller_templates:
     organization: Default
     project: Post Maintenance Checks
     playbook: playbooks/post_maintenance_checks_survey.yml
-    inventory: "{{ aap_target_inventory }}"
+    inventory: Post Maintenance Checks
     ask_inventory_on_launch: true
     ask_limit_on_launch: true
     become_enabled: false
@@ -335,7 +335,7 @@ controller_templates:
     organization: Default
     project: Post Maintenance Checks
     playbook: playbooks/post_maintenance_checks_survey.yml
-    inventory: "{{ aap_target_inventory }}"
+    inventory: Post Maintenance Checks
     ask_inventory_on_launch: true
     ask_limit_on_launch: true
     become_enabled: false
@@ -392,7 +392,7 @@ controller_templates:
     organization: Default
     project: Post Maintenance Checks
     playbook: playbooks/post_maintenance_checks_survey.yml
-    inventory: "{{ aap_target_inventory }}"
+    inventory: Post Maintenance Checks
     ask_inventory_on_launch: true
     ask_limit_on_launch: true
     become_enabled: false
@@ -480,7 +480,7 @@ controller_templates:
     organization: Default
     project: Post Maintenance Checks
     playbook: playbooks/post_maintenance_checks_survey.yml
-    inventory: "{{ aap_target_inventory }}"
+    inventory: Post Maintenance Checks
     ask_inventory_on_launch: true
     ask_limit_on_launch: true
     become_enabled: false
@@ -527,7 +527,7 @@ controller_templates:
     organization: Default
     project: Post Maintenance Checks
     playbook: playbooks/post_maintenance_checks_survey.yml
-    inventory: "{{ aap_target_inventory }}"
+    inventory: Post Maintenance Checks
     ask_inventory_on_launch: true
     ask_limit_on_launch: true
     become_enabled: false
