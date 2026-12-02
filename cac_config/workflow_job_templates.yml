@@ -6,7 +6,6 @@ controller_workflows:
       system → services → applications → containers → PostgreSQL → filesystem → logs.
       Each stage runs independently so a failure in one category does not block the others.
     organization: Default
-    ask_inventory_on_launch: true
     inventory: Post Maintenance Checks
     ask_limit_on_launch: true
     survey_enabled: true
@@ -70,54 +69,31 @@ controller_workflows:
           default: "false"
           required: true
 
-# Nodes are defined separately using the full format so that inventory is correctly
-# passed to the AAP API. simplified_workflow_nodes silently drops the inventory field.
-controller_workflow_job_template_nodes:
-  - identifier: system-checks
-    workflow_job_template: Post Maintenance | Full Validation Workflow
-    unified_job_template: Post Maintenance | System Checks
-    organization: Default
-    inventory: Post Maintenance Checks
-    all_parents_must_converge: false
+    simplified_workflow_nodes:
+      - identifier: system-checks
+        unified_job_template: Post Maintenance | System Checks
+        all_parents_must_converge: false
 
-  - identifier: service-checks
-    workflow_job_template: Post Maintenance | Full Validation Workflow
-    unified_job_template: Post Maintenance | Service Checks
-    organization: Default
-    inventory: Post Maintenance Checks
-    all_parents_must_converge: false
+      - identifier: service-checks
+        unified_job_template: Post Maintenance | Service Checks
+        all_parents_must_converge: false
 
-  - identifier: application-checks
-    workflow_job_template: Post Maintenance | Full Validation Workflow
-    unified_job_template: Post Maintenance | Application Checks
-    organization: Default
-    inventory: Post Maintenance Checks
-    all_parents_must_converge: false
+      - identifier: application-checks
+        unified_job_template: Post Maintenance | Application Checks
+        all_parents_must_converge: false
 
-  - identifier: container-checks
-    workflow_job_template: Post Maintenance | Full Validation Workflow
-    unified_job_template: Post Maintenance | Container Checks
-    organization: Default
-    inventory: Post Maintenance Checks
-    all_parents_must_converge: false
+      - identifier: container-checks
+        unified_job_template: Post Maintenance | Container Checks
+        all_parents_must_converge: false
 
-  - identifier: postgresql-checks
-    workflow_job_template: Post Maintenance | Full Validation Workflow
-    unified_job_template: Post Maintenance | PostgreSQL Checks
-    organization: Default
-    inventory: Post Maintenance Checks
-    all_parents_must_converge: false
+      - identifier: postgresql-checks
+        unified_job_template: Post Maintenance | PostgreSQL Checks
+        all_parents_must_converge: false
 
-  - identifier: filesystem-checks
-    workflow_job_template: Post Maintenance | Full Validation Workflow
-    unified_job_template: Post Maintenance | Filesystem Checks
-    organization: Default
-    inventory: Post Maintenance Checks
-    all_parents_must_converge: false
+      - identifier: filesystem-checks
+        unified_job_template: Post Maintenance | Filesystem Checks
+        all_parents_must_converge: false
 
-  - identifier: log-checks
-    workflow_job_template: Post Maintenance | Full Validation Workflow
-    unified_job_template: Post Maintenance | Log and Journal Checks
-    organization: Default
-    inventory: Post Maintenance Checks
-    all_parents_must_converge: false
+      - identifier: log-checks
+        unified_job_template: Post Maintenance | Log and Journal Checks
+        all_parents_must_converge: false
