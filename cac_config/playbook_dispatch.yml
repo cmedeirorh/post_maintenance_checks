@@ -5,16 +5,26 @@
 # Requirements:
 #   ansible-galaxy collection install -r collections/requirements.yml
 #
-# Usage:
+# Usage (default inventory):
 #   ansible-playbook cac_config/playbook_dispatch.yml \
 #     -e controller_hostname=<aap_host> \
 #     -e controller_username=<user> \
 #     -e controller_password=<password>
 #
+# Usage (custom inventory):
+#   ansible-playbook cac_config/playbook_dispatch.yml \
+#     -e controller_hostname=<aap_host> \
+#     -e controller_username=<user> \
+#     -e controller_password=<password> \
+#     -e cac_inventory='My Inventory'
+#
 - name: Configure AAP via Config as Code
   hosts: localhost
   connection: local
   gather_facts: false
+
+  vars:
+    cac_inventory: "{{ cac_inventory | default('Post Maintenance Checks') }}"
 
   pre_tasks:
     - name: Load all CaC configuration files
@@ -29,7 +39,7 @@
   tasks:
     # Create inventories explicitly before dispatch because infra.aap_configuration.dispatch
     # does not always process controller_inventories. Job templates reference
-    # "Post Maintenance Checks" by name, so it must exist before they are created.
+    # cac_inventory by name, so it must exist before they are created.
     - name: Create inventories
       ansible.builtin.include_role:
         name: infra.aap_configuration.controller_inventories

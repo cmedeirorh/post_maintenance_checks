@@ -6,7 +6,7 @@ controller_workflows:
       system → services → applications → containers → PostgreSQL → filesystem → logs.
       Each stage runs independently so a failure in one category does not block the others.
     organization: Default
-    inventory: Post Maintenance Checks
+    inventory: "{{ cac_inventory }}"
     survey_enabled: true
     survey_spec:
       name: Post Maintenance | Full Validation Workflow Survey

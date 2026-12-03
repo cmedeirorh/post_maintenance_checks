@@ -657,7 +657,7 @@ Each check category gets its own job template scoped to that category via `extra
 | **Post Maintenance \| Filesystem Checks** | Mount points list, LVM check toggle, RAID check toggle |
 | **Post Maintenance \| Log and Journal Checks** | Journal error scan toggle, fail-on-errors toggle, comma-separated custom patterns |
 
-All templates set `ask_inventory_on_launch: true` and `ask_limit_on_launch: true` so the operator picks the target hosts at job launch.
+All templates use a fixed inventory (`cac_inventory`, defaulting to `Post Maintenance Checks`). No inventory or limit prompts appear at launch — operators add their target hosts to the inventory and run the template directly.
 
 ### Workflow
 
@@ -683,16 +683,23 @@ Install the required collections, then run the dispatch playbook:
 # Install collections
 ansible-galaxy collection install -r collections/requirements.yml
 
-# Apply to AAP
+# Apply to AAP (uses "Post Maintenance Checks" inventory by default)
 ansible-playbook cac_config/playbook_dispatch.yml \
   -e controller_hostname=<aap_host> \
   -e controller_username=<user> \
   -e controller_password=<password>
+
+# Override the inventory
+ansible-playbook cac_config/playbook_dispatch.yml \
+  -e controller_hostname=<aap_host> \
+  -e controller_username=<user> \
+  -e controller_password=<password> \
+  -e cac_inventory='My Inventory'
 ```
 
-The dispatch playbook uses `include_vars: dir:` to load every YAML file in `cac_config/` automatically, then delegates to `infra.aap_configuration.dispatch` which idempotently reconciles each resource.
+The dispatch playbook uses `include_vars: dir:` to load every YAML file in `cac_config/` automatically. It then explicitly creates the `cac_inventory` inventory (required before job templates can reference it by name) and delegates the rest to `infra.aap_configuration.dispatch`.
 
-A `Post Maintenance Checks` inventory is created automatically as the default for all job templates and workflow nodes. This satisfies AAP's workflow node creation validation (which requires a resolvable default inventory on the referenced job template). All templates still have `ask_inventory_on_launch: true`, so the default is overridden at launch time with the actual target hosts.
+**`cac_inventory`** controls which inventory is set on every job template and the workflow. It defaults to `Post Maintenance Checks`, which is created automatically by the CaC. Add your target hosts to that inventory, or point `cac_inventory` at an existing inventory in your AAP instance. No inventory or limit prompts appear at run time — the inventory is pre-selected.
 
 ### Survey-aware playbook
 
