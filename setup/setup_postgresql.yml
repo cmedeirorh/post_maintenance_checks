@@ -14,6 +14,12 @@
     pg_os_user: postgres
     pg_db: myapp_production
 
+  handlers:
+    - name: Reload postgresql
+      ansible.builtin.systemd:
+        name: postgresql
+        state: reloaded
+
   tasks:
     - name: Install PostgreSQL (RHEL family)
       ansible.builtin.dnf:
@@ -43,6 +49,27 @@
         name: postgresql
         state: started
         enabled: true
+
+    - name: Allow local TCP connections without ident (RHEL)
+      ansible.builtin.lineinfile:
+        path: /var/lib/pgsql/data/pg_hba.conf
+        insertbefore: '^host\s+all\s+all\s+127\.0\.0\.1'
+        line: "host    all             all             127.0.0.1/32            trust"
+        state: present
+      when: ansible_facts['os_family'] == 'RedHat'
+      notify: Reload postgresql
+
+    - name: Allow local TCP connections without ident (Debian / Ubuntu)
+      ansible.builtin.lineinfile:
+        path: /etc/postgresql/{{ ansible_facts.packages['postgresql'][0].version | regex_search('^\\d+') }}/main/pg_hba.conf
+        insertbefore: '^host\s+all\s+all\s+127\.0\.0\.1'
+        line: "host    all             all             127.0.0.1/32            trust"
+        state: present
+      when: ansible_facts['os_family'] == 'Debian'
+      notify: Reload postgresql
+
+    - name: Flush handlers to apply pg_hba.conf changes
+      ansible.builtin.meta: flush_handlers
 
     - name: Create test database
       ansible.builtin.command:

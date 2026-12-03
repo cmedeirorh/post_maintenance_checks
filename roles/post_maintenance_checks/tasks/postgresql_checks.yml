@@ -18,12 +18,21 @@
   register: _pg_svc_result
   until: _pg_svc_result is not failed
 
+# When the host is localhost/127.0.0.1, omit -h so psql uses the Unix socket
+# and peer authentication (which works with become_user: postgres without
+# requiring ident daemon or password).
+- name: PostgreSQL checks | set connection flags
+  ansible.builtin.set_fact:
+    _pg_host_flag: >-
+      {{ '' if health_check_postgresql_host in ['localhost', '127.0.0.1', '::1']
+         else '-h ' ~ health_check_postgresql_host }}
+
 # ── 2. pg_isready connectivity ────────────────────────────────────────────────
 - name: PostgreSQL checks | verify server accepts connections (pg_isready)
   ansible.builtin.command:
     cmd: >-
       pg_isready
-      -h {{ health_check_postgresql_host }}
+      {{ _pg_host_flag }}
       -p {{ health_check_postgresql_port }}
   become: true
   become_user: "{{ health_check_postgresql_os_user }}"
@@ -38,7 +47,7 @@
 - name: PostgreSQL checks | retrieve server version
   ansible.builtin.command:
     cmd: >-
-      psql -h {{ health_check_postgresql_host }}
+      psql {{ _pg_host_flag }}
            -p {{ health_check_postgresql_port }}
            -t -A -c "SELECT current_setting('server_version_num')::int / 10000"
   become: true
@@ -63,7 +72,7 @@
 - name: PostgreSQL checks | verify required databases exist
   ansible.builtin.command:
     cmd: >-
-      psql -h {{ health_check_postgresql_host }}
+      psql {{ _pg_host_flag }}
            -p {{ health_check_postgresql_port }}
            -t -A -c
            "SELECT 1 FROM pg_database WHERE datname = '{{ db_name }}'"
@@ -81,7 +90,7 @@
 - name: PostgreSQL checks | run read-write test in each database
   ansible.builtin.command:
     cmd: >-
-      psql -h {{ health_check_postgresql_host }}
+      psql {{ _pg_host_flag }}
            -p {{ health_check_postgresql_port }}
            -d {{ db_name }}
            -c "
@@ -105,7 +114,7 @@
 - name: PostgreSQL checks | check replication lag on primary
   ansible.builtin.command:
     cmd: >-
-      psql -h {{ health_check_postgresql_host }}
+      psql {{ _pg_host_flag }}
            -p {{ health_check_postgresql_port }}
            -t -A -c "
              SELECT COALESCE(MAX(pg_wal_lsn_diff(pg_current_wal_lsn(), sent_lsn)), 0)
@@ -133,7 +142,7 @@
 - name: PostgreSQL checks | detect long-running queries (> 5 min)
   ansible.builtin.command:
     cmd: >-
-      psql -h {{ health_check_postgresql_host }}
+      psql {{ _pg_host_flag }}
            -p {{ health_check_postgresql_port }}
            -t -A -c "
              SELECT pid || ' | ' || now() - pg_stat_activity.query_start AS duration

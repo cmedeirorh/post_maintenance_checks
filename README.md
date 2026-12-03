@@ -79,6 +79,7 @@ All categories are **disabled by default**. Enable only the categories relevant 
 | `lvm2` | Required on managed hosts when `health_check_filesystem_check_lvm: true` |
 | `dnf-utils` | Required on RHEL/CentOS hosts when `health_check_system_check_pending_reboot: true` (`needs-restarting`) |
 | Privilege escalation | Only needed for PostgreSQL tasks (`become_user: postgres`); all other checks run unprivileged |
+| `pg_hba.conf` (local hosts) | When `health_check_postgresql_host` is `localhost`, `127.0.0.1`, or `::1`, the role connects via Unix socket (peer auth) — no password or ident daemon required. For remote hosts it connects via TCP and the server must allow the connecting OS user. The `setup/setup_postgresql.yml` test-environment playbook configures `trust` auth for `127.0.0.1/32` automatically. |
 
 ---
 
