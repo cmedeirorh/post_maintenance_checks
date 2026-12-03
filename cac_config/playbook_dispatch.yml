@@ -23,10 +23,12 @@
   connection: local
   gather_facts: false
 
-  vars:
-    cac_inventory: "{{ cac_inventory | default('Post Maintenance Checks') }}"
-
   pre_tasks:
+    - name: Set default inventory when not provided
+      ansible.builtin.set_fact:
+        cac_inventory: "Post Maintenance Checks"
+      when: cac_inventory is not defined
+
     - name: Load all CaC configuration files
       ansible.builtin.include_vars:
         dir: "{{ playbook_dir }}"
@@ -37,6 +39,13 @@
           - playbook_dispatch.yml
 
   tasks:
+    # Create inventories explicitly before dispatch because infra.aap_configuration.dispatch
+    # does not always process controller_inventories. Job templates reference
+    # cac_inventory by name, so it must exist before they are created.
+    - name: Create inventories
+      ansible.builtin.include_role:
+        name: infra.aap_configuration.controller_inventories
+
     - name: Apply AAP configuration
       ansible.builtin.include_role:
         name: infra.aap_configuration.dispatch
