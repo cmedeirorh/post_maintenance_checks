@@ -46,7 +46,7 @@
   until: _podman_ctr_check.stdout | lower == 'running'
   changed_when: false
   failed_when: _podman_ctr_check.rc != 0 or _podman_ctr_check.stdout | lower != 'running'
-  loop: "{{ health_check_containers | rejectattr('type', 'equalto', 'pod') | list }}"
+  loop: "{{ health_check_containers | rejectattr('type', 'defined') | list + health_check_containers | selectattr('type', 'defined') | rejectattr('type', 'equalto', 'pod') | list }}"
   loop_control:
     loop_var: ctr
     label: "container (podman) | {{ ctr.name }}"
@@ -64,7 +64,7 @@
   until: _docker_ctr_check.stdout | lower == 'running'
   changed_when: false
   failed_when: _docker_ctr_check.rc != 0 or _docker_ctr_check.stdout | lower != 'running'
-  loop: "{{ health_check_containers | rejectattr('type', 'equalto', 'pod') | list }}"
+  loop: "{{ health_check_containers | rejectattr('type', 'defined') | list + health_check_containers | selectattr('type', 'defined') | rejectattr('type', 'equalto', 'pod') | list }}"
   loop_control:
     loop_var: ctr
     label: "container (docker) | {{ ctr.name }}"
